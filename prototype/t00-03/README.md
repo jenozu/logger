@@ -1,0 +1,43 @@
+# WorkLog V2 · isolated T00-03 spike
+
+**Synthetic data only. Not production software.** No cloud credentials, uploads, backend, paid service or installation decision. This is a functional browser implementation candidate, not an iPhone feasibility pass.
+
+## Run locally
+
+From the repository root, with Python 3 installed:
+
+```sh
+cd prototype/t00-03
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Visit http://localhost:8765/ in a current browser. Localhost is a secure context for microphone APIs; an ordinary HTTP LAN URL on an iPhone is not. For a physical iPhone test use an independently approved trusted HTTPS local setup; no public deployment is authorized. Use only artificial speech, dummy SC numbers and non-sensitive test images. Browser storage is origin-specific; use the same URL on reload. Clear the site's storage to reset synthetic records only after downloading anything you need.
+
+Daily Work: start a shift, optionally start a work timer, record a short note or add a photo. Service Call: enter SC 1748, tap Leave shop, Arrive on site, Pause Job, choose a reason, Resume, Return travel, End session or Complete Job & Export. A later session can use the same SC. Capture while paused does not resume the timer. Switches explicitly confirm ending the previous timed session. Download original media individually. Reports are drafts, not AI summaries.
+
+## Automated checks
+
+```sh
+node --test tests/model.test.mjs
+node --check app.js
+node --check db.js
+node --check sw.js
+```
+
+Browser test: install Playwright locally (free, test dependency only) and its Chromium binary in an environment with network access if not already available:
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+node tests/browser.mjs
+```
+
+Alternatively point CHROMIUM_PATH at a working Chromium executable. The browser suite uses simulated microphone hardware (real MediaRecorder API, not human/physical mic evidence), a synthetic PNG file, and network-offline emulation. It requires port 8765 to be free. Screenshot output goes to /tmp/worklog-spike-mobile.png (not committed). See HANDOFF.md for actual results; the suite was blocked at launch in the development environment.
+
+## Design and scope
+
+Light system typography, #2563EB primary, 112px circular microphone, Daily Work / Service Call tabs, SC number, separate travel/on-site active counters, timeline, photo and note actions, pause sheet, complete/export, and bottom navigation. No original illustration image was supplied in the repository; this implements the documented mockup design, not pixel-exact reproduction.
+
+MediaRecorder dynamically negotiates MIME, stores original blobs and metadata in one IndexedDB transaction, highlights errors, and supports stopping/cancelling or partial recording on interruption. The app acknowledges only transaction completion. A failed save keeps the item in memory with retry/download/discard; this does not survive a process kill. One versioned state record guards against stale-tab overwrites, but the single-record storage pattern is spike-only and not appropriate for scaled media. The service worker caches static assets locally. Browser eviction, OS interruptions, underlying persistence, camera hardware, accessibility and private-storage security are unverified. No transcription is performed; voice entries display "Transcription not configured." No fake transcripts. PDF uses browser print, not a verified formatted PDF renderer. Markdown, JSON and CSV contain draft records; media are referenced, not embedded. CSV is entry export only, not a production interval timesheet. No automatic external sharing.
+
+Known limitations: unauthenticated single browser origin; unencrypted application-level IndexedDB; no sync, vendors, role checks, actual recovery after eviction, revisions, category decisions, export approval, complete multi-user workflows, or native packaging. On-site counter measures explicitly tracked active time, not elapsed location time or technical labor. Shift elapsed minus measured intervals is displayed as unaccounted, not inactivity. Leading zeros preserved provisionally, pending D08. Synthetic testing only until approvals and production gate close.
