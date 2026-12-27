@@ -1,0 +1,10 @@
+# Offline synchronization — B04
+Draft; CAP-03, AC-02/03/10/17.
+## Queue contract
+IndexedDB candidate stores event UUID, workspace/user/context UUIDs, client sequence, dependencies, capture UTC/timezone, payload version, blob reference/checksum, state, attempts and last safe error. Atomic blob+metadata write before acknowledgment. Cache authorized context only; offline authorization is provisional, server revalidates on reconnect. No new offline sign-in. Protect local data and warn on logout with pending records.
+## Replay
+Foreground app startup, reconnect and manual retry trigger sync; background sync is optional, not assumed on iOS. Process dependencies in order: context/session → entry/media intent → upload → finalize → revisions. Independent media may run concurrently with bounded concurrency. Server idempotency key + request hash prevents duplicate writes; same key/different payload conflicts. Retry transient failures with exponential backoff and jitter; respect Retry-After. Refresh expired upload URL. Only verified acknowledgment permits cleanup under retention policy.
+## Conflict
+Server authoritative for membership and versions; preserve local source when rejected. Timer transitions serialize per user/workspace; conflicting offline device histories are quarantined for review, not silently merged. Pull cursor scoped to workspace/user, apply tombstones and revisions transactionally; cursor expiry triggers authorized resync without deleting pending local data. Display local saved vs cloud synced separately.
+## Device feasibility gate
+Test installed PWA and Safari on physical iPhones: airplane mode, force close/reopen, reboot, low storage, permission changes, long offline sessions, OS eviction and reconnect. Browser persistence cannot be guaranteed; if tests fail required durability, use native filesystem capture/wrapper with same API. Do not promise background uploads or unlimited offline retention. Proposed pilot test: 50 notes and 20 photos offline, restart and sync exactly once; validate capacity on devices.
