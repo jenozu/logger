@@ -1,0 +1,4 @@
+# Definition of done
+Task: scoped requirement/AC mapping, dependencies verified, reviewed code/docs, actual test evidence, no secrets/real data, security and accessibility checks where applicable, migration/rollback notes, known limitations and handoff. Coordinator merges and verifies integrated main; only then complete. A draft document is authored, not necessarily approved.
+Phase: all required tasks complete, exit gate evidence, unresolved risks explicitly accepted by authorized owner (never waive critical data loss/security), status updated.
+MVP: all PRD AC-01–20 pass, physical device and restore evidence, no critical/high exploitable defects, employer/vendor/privacy approval, pilot feedback and release signoff. No fabricated durations, silent data loss or unauthorized sharing. Not-run tests never count as passed.
