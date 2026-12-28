@@ -47,18 +47,23 @@ function home(c){
  const travel=(id,i,label,on=a?.type===id)=>'<button type="button" id="'+id+'" '+(on?'aria-current="step" ':'')+(!can||on?'disabled':'')+'>'+icon(i)+'<span>'+label+'</span></button>';
  const title=c?.title||(service?'Choose a service call':'Today’s work');
  const hint=rec||capture||pending?'':!c?(service?'Open a service call to record.':'Start your shift to record.'):!open?'Completed. This record is read only.':paused?'Notes won’t restart the timer.':'';
+ // While paused, the line keeps showing the stage that was interrupted.
+ const stage=a?.type==='paused'?[...state.intervals].reverse().find(i=>i.contextId===c.id&&i.type!=='paused')?.type:a?.type;
+ const at=['outbound','onsite','return','shop'].indexOf(stage);
+ const progress='<ol class="progress" aria-hidden="true">'+['Left shop','On site','Left site','At shop'].map((l,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+'">'+l+'</li>').join('')+'</ol>';
  const job='<section class="job '+(paused?'is-paused':a?'is-running':'')+'" aria-label="'+(service?'Service call':'Daily shift')+'">'+
  '<div class="job-top"><div class="job-head"><div class="job-title"><p class="label">'+(service?'Service call':'Daily shift')+'</p><h2 class="'+(c&&service?'sc':'')+(title.length>11&&c&&service?' long':'')+'">'+esc(title)+'</h2></div>'+(service&&c?btn('choose-sc','Change SC','quiet',locked()):'')+'</div>'+
  '<div class="status-row"><p class="status '+statusClass(c)+'">'+esc(status(c))+(paused&&a.reason?' · '+esc(a.reason):'')+'</p>'+(service&&open&&a?btn('end-session','Stop timer','quiet',!can):'')+'</div></div>'+
  (service&&!c?btn('choose-sc','Enter SC number','primary wide',locked()):!service&&!open?btn('new-daily','Start shift','primary wide',locked()):'')+
  (c?'<div class="metrics'+(service?' three':'')+'">'+(service?metric('Travel','travel',a?.type==='outbound'||a?.type==='return')+metric('On site','onsite',a?.type==='onsite')+metric('At shop','shop',a?.type==='shop'):metric('Tracked work','work',a?.type==='work')+metric('Paused','paused',paused))+'</div>':'')+
- (service&&open?'<div class="travel">'+travel('outbound','truck','Leave shop')+travel('onsite','pin','Arrive on site')+travel('return','truck','Leave site')+travel('shop','home','Back at shop')+'</div>':!service&&open&&!a?btn('work','Start work timer','outline wide',!can):'')+'</section>';
+ (service&&open?progress:!service&&open&&!a?btn('work','Start work timer','outline wide',!can):'')+'</section>';
+ const steps=service&&open?'<div class="travel">'+travel('outbound','truck','Leave shop')+travel('onsite','pin','Arrive on site')+travel('return','truck','Leave site')+travel('shop','home','Back at shop')+'</div>':'';
  const recorder='<section class="capture'+(rec?' is-recording':'')+'" aria-label="Voice note"><button id="mic" class="mic '+(rec?'recording':'')+'" aria-label="'+(rec?'Stop recording':'Record voice note')+'" '+((!can&&!capture)||busy||pending||capture&&!rec?'disabled':'')+'>'+icon(rec?'stop':'mic')+'</button>'+
  '<h2 id="record-label">'+(rec?'Recording…':capture?'Preparing / saving…':pending?'Unsaved capture':'Tap to record')+'</h2>'+
  (rec?'<p id="record-time" class="record-time">00:00:00</p>':hint?'<p class="hint">'+hint+'</p>':'')+
  (rec?btn('cancel-record','Cancel recording','quiet danger'):pending?'<div class="rescue">'+btn('retry','Retry local save','primary')+btn('rescue','Download unsaved copy')+btn('discard','Discard unsaved media','quiet danger')+'</div>':'')+'</section>';
  const actions='<div class="actions">'+action('photo','camera','Take Photo / Video',!can)+action('files','clip','Add Files',!can)+action('note','note','Add Note',!can)+action('pause',paused?'play':'pause',paused?'Resume':service?'Pause Job':'Pause Shift',!can||!a)+'</div>';
- return '<div class="home"><div class="col-work"><div class="seg" role="group" aria-label="Work mode"><button id="daily" aria-pressed="'+!service+'" '+(locked()?'disabled':'')+'>Daily Work</button><button id="service" aria-pressed="'+service+'" '+(locked()?'disabled':'')+'>Service Call</button></div>'+job+recorder+actions+'</div>'+
+ return '<div class="home"><div class="col-work"><div class="seg" role="group" aria-label="Work mode"><button id="daily" aria-pressed="'+!service+'" '+(locked()?'disabled':'')+'>Daily Work</button><button id="service" aria-pressed="'+service+'" '+(locked()?'disabled':'')+'>Service Call</button></div>'+job+steps+recorder+actions+'</div>'+
  '<section class="col-log" aria-label="Recent activity"><div class="section-head"><h2>Recent activity</h2>'+btn('all','View all','quiet')+'</div>'+timeline(c,3)+
  (open?btn('complete',service?'Complete Job &amp; Export':'End Shift &amp; Export','complete wide',!can):'')+'</section></div>';
 }
