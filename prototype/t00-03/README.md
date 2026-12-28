@@ -13,7 +13,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Visit http://localhost:8765/ in a current browser. Localhost is a secure context for microphone APIs; an ordinary HTTP LAN URL on an iPhone is not. For a physical iPhone test use an independently approved trusted HTTPS local setup; no public deployment is authorized. Use only artificial speech, dummy SC numbers and non-sensitive test images. Browser storage is origin-specific; use the same URL on reload. Clear the site's storage to reset synthetic records only after downloading anything you need.
 
-Daily Work: start a shift, optionally start a work timer, record a short note or add a photo. Service Call: enter SC 1748, tap Leave shop, Arrive on site, Pause Job, choose a reason, Resume, Return travel, End session or Complete Job & Export. A later session can use the same SC. Capture while paused does not resume the timer. Switches explicitly confirm ending the previous timed session. Download original media individually. Reports are drafts, not AI summaries.
+Daily Work: start a shift, optionally start a work timer, record a short note or add a photo. Service Call: enter SC 1748, tap Leave shop, Arrive on site, Pause Job, choose a reason, Resume, Leave site, Back at shop (Keep timing or Stop timer), or Complete Job & Export. A later session can use the same SC. Capture while paused does not resume the timer. Switches explicitly confirm ending the previous timed session. Download original media individually. Reports are drafts, not AI summaries.
 
 ## Upgrading an installed copy
 

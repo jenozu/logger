@@ -29,7 +29,7 @@ export function addEntry(s,{contextId,kind,text='',blob=null,start=Date.now(),en
  const e={id:uid(),contextId,sessionId:c.sessionId,kind,text,blob,filename,mime:blob?.type??null,bytes:blob?.size??0,start,end,timezone:timezone(),incomplete,transcription:kind==='voice'?'not configured':null};s.entries.push(e);return e;
 }
 export function totals(s,id,now=Date.now()){
- const c=s.contexts.find(c=>c.id===id);const out={outbound:0,return:0,onsite:0,work:0,paused:0,unknown:0};const intervals=[...s.intervals,...(s.active?[{...s.active,end:now}]:[])].filter(i=>i.contextId===id);
+ const c=s.contexts.find(c=>c.id===id);const out={outbound:0,return:0,onsite:0,shop:0,work:0,paused:0,unknown:0};const intervals=[...s.intervals,...(s.active?[{...s.active,end:now}]:[])].filter(i=>i.contextId===id);
  for(const i of intervals)out[i.type]=(out[i.type]??0)+Math.max(0,i.end-i.start);
  // Daily elapsed includes gaps, but timestamp-only notes never manufacture durations.
  if(c?.mode==='daily'){const start=c.createdAt;const end=c.completedAt??now;out.unknown=Math.max(0,end-start-Object.values(out).reduce((a,b)=>a+b,0));}
