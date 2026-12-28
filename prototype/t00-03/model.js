@@ -22,11 +22,11 @@ export function switchContext(s,mode,id,now=Date.now()){
  const next=id??s.selected[mode];if(s.active&&s.active.contextId!==next)transition(s,s.active.contextId,'end',now);
  s.mode=mode;if(id)s.selected[mode]=id;
 }
-export function addEntry(s,{contextId,kind,text='',blob=null,start=Date.now(),end=start,incomplete=false}){
+export function addEntry(s,{contextId,kind,text='',blob=null,start=Date.now(),end=start,incomplete=false,filename=null}){
  const c=s.contexts.find(c=>c.id===contextId);if(!c||c.completedAt!==null)throw Error('Context is closed.');
  if(blob&&(!blob.size||blob.size>20*1024*1024))throw Error('Media is empty or exceeds 20 MiB.');
  if(!c.sessionId)c.sessionId=uid();
- const e={id:uid(),contextId,sessionId:c.sessionId,kind,text,blob,mime:blob?.type??null,bytes:blob?.size??0,start,end,timezone:timezone(),incomplete,transcription:kind==='voice'?'not configured':null};s.entries.push(e);return e;
+ const e={id:uid(),contextId,sessionId:c.sessionId,kind,text,blob,filename,mime:blob?.type??null,bytes:blob?.size??0,start,end,timezone:timezone(),incomplete,transcription:kind==='voice'?'not configured':null};s.entries.push(e);return e;
 }
 export function totals(s,id,now=Date.now()){
  const c=s.contexts.find(c=>c.id===id);const out={outbound:0,return:0,onsite:0,work:0,paused:0,unknown:0};const intervals=[...s.intervals,...(s.active?[{...s.active,end:now}]:[])].filter(i=>i.contextId===id);
@@ -41,6 +41,6 @@ export function snapshot(s,id,now=Date.now()){
  const entries=s.entries.filter(e=>e.contextId===id).sort((a,b)=>a.start-b.start).map(({blob,...e})=>({...e,attachment:blob?{filename:attachmentName(e),mime:e.mime,bytes:e.bytes}:null}));
  return {schema:'worklog-spike/1',synthetic:true,reviewStatus:'draft',exportedAt:new Date(now).toISOString(),context:c,entries,intervals:[...s.intervals,...(s.active?[{...s.active,end:now,openAtExport:true}]:[])].filter(i=>i.contextId===id),totalsMs:totals(s,id,now),warnings:['Prototype only; attachments downloaded separately. No cloud sync.',...(entries.some(e=>e.kind==='voice')?['Voice transcription not configured; original audio retained locally.']:[])]};
 }
-export function attachmentName(e){const ext=e.mime?.includes('mp4')?'m4a':e.mime?.includes('webm')?'webm':e.mime?.includes('ogg')?'ogg':e.mime?.includes('png')?'png':e.mime?.includes('jpeg')?'jpg':e.mime?.includes('heic')?'heic':'bin';return e.id+'.'+ext;}
+export function attachmentName(e){const originalExt=e.filename?.match(/\.([a-zA-Z0-9]{1,10})$/)?.[1];const ext=originalExt|| (e.mime?.startsWith('video/mp4')?'mp4':e.mime?.includes('mp4')?'m4a':e.mime?.includes('webm')?'webm':e.mime?.includes('ogg')?'ogg':e.mime?.includes('png')?'png':e.mime?.includes('jpeg')?'jpg':e.mime?.includes('heic')?'heic':'bin');return e.id+'.'+ext;}
 export function markdown(r){return ['# '+r.context.title+' — draft','Synthetic prototype · '+r.exportedAt,...r.warnings.map(w=>'- '+w),'','## Measured intervals',...Object.entries(r.totalsMs).map(([k,v])=>'- '+k+': '+clock(v)),'','## Timeline',...r.entries.map(e=>'- '+new Date(e.start).toISOString()+' ('+e.timezone+') · '+e.kind+' · '+(e.text||'No transcript')+(e.attachment?' · '+e.attachment.filename:'')+(e.incomplete?' · incomplete':''))].join('\n');}
 export function csv(r){const quote=v=>{let x=String(v??'');if(/^[\s]*[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"';};return [['id','context_id','session_id','start_utc','end_utc','timezone','kind','text','attachment','transcription'],...r.entries.map(e=>[e.id,e.contextId,e.sessionId,new Date(e.start).toISOString(),new Date(e.end).toISOString(),e.timezone,e.kind,e.text,e.attachment?.filename,e.transcription])].map(row=>row.map(quote).join(',')).join('\r\n');}
