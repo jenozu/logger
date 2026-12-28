@@ -138,9 +138,11 @@ button.complete{margin-top:18px;border-color:var(--control);font-weight:650}
 .page>p{margin-top:2px}
 .page .rows{margin-block:10px;border-top:1px solid var(--line)}
 .rows li{border-bottom:1px solid var(--line);padding:9px 0}
-.job-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.job-row>div{min-width:0}
-.job-row h3{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.rows li:has(.job-row){padding:0}
+button.job-row{display:flex;width:100%;justify-content:space-between;gap:12px;padding:10px 2px;border:0;border-radius:8px;background:transparent;text-align:left}
+.job-name{display:grid;gap:2px;min-width:0}
+.job-name .sc{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.chevron{flex:none;width:8px;height:8px;margin-right:4px;border-top:2px solid var(--control);border-right:2px solid var(--control);transform:rotate(45deg)}
 .rows strong{font-variant-numeric:tabular-nums;font-size:15px}
 .bar{height:2px;background:var(--line);margin-top:6px}
 .bar span{display:block;height:100%;background:var(--blue)}
