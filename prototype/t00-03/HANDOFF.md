@@ -36,3 +36,27 @@ No identities, real operational data, credentials, or audio/photo fixtures in Gi
 
 ## Next
 Rerun browser suite in a working Chromium environment, fix findings, then perform physical device checklist. Owner/coordinator reviews T00-01 decisions and T00-02/T00-04 planning in parallel as authorized, determines PWA/native from evidence, and approves T00-05 baseline before production implementation. No production deployment or paid vendors without explicit approval.
+
+---
+
+# T00-03 redesign — Marindustrial-inspired interface
+Date: 2026-12-28. Owner: Claude, at the repository owner's explicit request.
+Branch: redesign/worklog-v2-marind, from spike/t00-03-voice-prototype @ 0d65552. Not merged.
+Status: **review** (physical iPhone checks not run)
+Authorization: owner asked for a redesign of the existing prototype. Planning documents (T00-01 next, #2563EB, system font) are older; they were not edited. No AC is marked passed.
+
+## Changes
+index.html, style.css, app.js (markup, icons, status/cancel messages, focus kept across re-renders; capture, persistence and export logic unchanged), sw.js (v3, precaches logo and fonts, bypasses HTTP cache on install, serves only its own cache), icon.svg and manifest colors, assets/, fonts/, tests/browser.mjs, tests/upgrade.mjs, README. model.js and db.js unchanged.
+
+## Test evidence (Linux, Node 22, Playwright Chromium; simulated microphone and file chooser)
+- PASS node --test tests/model.test.mjs: 5/5.
+- PASS node tests/browser.mjs, all groups. The previous version of this suite failed on the unmodified prototype (blob size lost in page.evaluate; obsolete photo selectors).
+- PASS node tests/upgrade.mjs: records saved by 0d65552 byte-identical after update, offline reload works.
+- PASS axe-core WCAG 2.0/2.1 A/AA scan of the screenshotted states at 390x844 and 1366x900: no violations (ad hoc, not committed).
+- NOT RUN: Safari/WebKit, physical iPhone, installed home-screen app, real camera/microphone, VoiceOver, Dynamic Type.
+
+## Limitations
+On a viewport about 700px tall the second row of action cards sits partly below the bottom navigation and needs a short scroll. Logo is a company trademark committed to a public repository. Earlier prototype limitations still apply.
+
+## Migration / rollback
+No data migration. Rollback by redeploying 0d65552 with a new cache name (for example v4) so installed copies pick it up.
