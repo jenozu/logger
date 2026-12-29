@@ -24,11 +24,11 @@ try{
  const before=await dump(page);assert.equal(before.entries.length,2);assert.ok(before.entries[0].blob.length>0);
  await stop(server);server=await serve(here);
  await page.reload();await page.evaluate(async()=>(await navigator.serviceWorker.ready).update());
- let keys='';for(let i=0;i<100&&keys!=='worklog-t00-03-v7';i++){await page.waitForTimeout(100);keys=await page.evaluate(async()=>(await caches.keys()).join());}
- assert.equal(keys,'worklog-t00-03-v7');await page.reload();await page.locator('.company-logo').waitFor();
+ let keys='';for(let i=0;i<100&&keys!=='worklog-t00-03-v8';i++){await page.waitForTimeout(100);keys=await page.evaluate(async()=>(await caches.keys()).join());}
+ assert.equal(keys,'worklog-t00-03-v8');await page.reload();await page.locator('.company-logo').waitFor();
  assert.ok(await page.locator('.company-logo').evaluate(i=>i.naturalWidth===196&&i.naturalHeight===64));
  assert.deepEqual(await dump(page),before);await page.getByText('Paused · Waiting for parts',{exact:true}).waitFor();
- console.log('PASS upgrade from '+base+': same origin, state and '+before.entries.length+' blobs byte-identical, paused timer intact, only v7 cache remains');
+ console.log('PASS upgrade from '+base+': same origin, state and '+before.entries.length+' blobs byte-identical, paused timer intact, only v8 cache remains');
  await ctx.setOffline(true);await page.reload();await page.locator('.company-logo').waitFor();await page.evaluate(()=>document.fonts.ready);
  assert.ok(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Archivo')&&f.status==='loaded')));
  await click('Add Note');await page.fill('#note-text','After upgrade, offline');await click('Save note');await saved();assert.equal((await dump(page)).entries.length,3);

@@ -131,6 +131,8 @@ button.mic.recording .icon{fill:currentColor;width:24px;height:24px}
 .empty{color:var(--muted);padding:14px 0;font-size:14px}
 button.complete{margin-top:18px;border-color:var(--control);font-weight:650}
 
+button.export{display:flex;margin:8px auto 0;min-width:140px;font-size:13px;color:var(--blue-ink);border-color:#d5dee4}
+
 /* other views */
 .page{padding-top:8px}
 .page>h2:not(:first-child){margin-top:26px;margin-bottom:8px}

@@ -24,8 +24,8 @@ const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=()=>P
 const makeURL=blob=>{const u=URL.createObjectURL(blob);urls.push(u);return u;};
 function clearURLs(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];}
 function metric(label,key,live){return '<div class="metric'+(live?' live':'')+'"><span class="label">'+label+(live?'<span class="sr-only"> (running)</span>':'')+'</span><strong data-metric="'+key+'">00:00:00</strong></div>';}
-const kindLabel={voice:'Voice note',photo:'Photo',video:'Video',file:'File',note:'Text note'};
-const kindIcon={voice:'mic',photo:'camera',video:'video',file:'doc',note:'note'};
+const kindLabel={voice:'Voice note',photo:'Photo',video:'Video',file:'File',note:'Text note',checkpoint:'Checkpoint'};
+const kindIcon={voice:'mic',photo:'camera',video:'video',file:'doc',note:'note',checkpoint:'home'};
 const dayLabel=t=>{const d=new Date(t),today=new Date(),y=new Date();y.setDate(y.getDate()-1);return d.toDateString()===today.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',year:d.getFullYear()===today.getFullYear()?undefined:'numeric'});};
 function entryHTML(e){
  const url=e.blob?makeURL(e.blob):'';
@@ -65,7 +65,7 @@ function home(c){
  const actions='<div class="actions">'+action('photo','camera','Take Photo / Video',!can)+action('files','clip','Add Files',!can)+action('note','note','Add Note',!can)+action('pause',paused?'play':'pause',paused?'Resume':service?'Pause Job':'Pause Shift',!can||!a)+'</div>';
  return '<div class="home"><div class="col-work"><div class="seg" role="group" aria-label="Work mode"><button id="daily" aria-pressed="'+!service+'" '+(locked()?'disabled':'')+'>Daily Work</button><button id="service" aria-pressed="'+service+'" '+(locked()?'disabled':'')+'>Service Call</button></div>'+job+steps+recorder+actions+'</div>'+
  '<section class="col-log" aria-label="Recent activity"><div class="section-head"><h2>Recent activity</h2>'+btn('all','View all','quiet')+'</div>'+timeline(c,3)+
- (open?btn('complete',service?'Complete Job &amp; Export':'End Shift &amp; Export','complete wide',!can):'')+'</section></div>';
+ (open?btn('complete',service?'Complete Job':'End Shift','complete wide',!can):'')+(c?btn('export','Export','export',locked()):'')+'</section></div>';
 }
 function jobs(){const list=state.contexts.filter(c=>c.mode==='service');return '<div class="page"><div class="section-head"><h2>Service calls</h2>'+btn('choose-sc','New','primary',locked())+'</div>'+(list.length?'<ul class="rows">'+list.map(c=>'<li><button type="button" class="job-row" data-job="'+c.id+'" '+(locked()?'disabled':'')+'><span class="job-name"><span class="sc">'+esc(c.title)+'</span><span class="status '+statusClass(c)+'">'+esc(status(c))+'</span></span><span class="chevron" aria-hidden="true"></span></button></li>').join('')+'</ul>':'<p class="empty">No service calls yet.</p>')+'</div>';}
 function analytics(c){
@@ -88,19 +88,17 @@ function render(){
  document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>selectJob(b.dataset.job).catch(reportError));
  bind('new-daily',async()=>{await commit(d=>{addContext(d,'daily','Shift · '+new Date().toLocaleDateString());});});
  for(const type of ['outbound','onsite','return','work'])bind(type,()=>commit(d=>transition(d,c.id,type)));
- // Arrival is saved before asking, so closing the question never loses it.
- bind('shop',async()=>{await commit(d=>transition(d,c.id,'shop'));askAtShop(c.id);});
+ bind('shop',()=>commit(d=>{const now=Date.now();transition(d,c.id,'shop',now);addEntry(d,{contextId:c.id,kind:'checkpoint',text:'Back at shop',start:now});}));
  bind('end-session',()=>confirmAction('Stop the timer?','The service call stays open. You can start timing it again later.',()=>commit(d=>transition(d,c.id,'end'))));
  bind('mic',()=>capture?stopCapture():startCapture(c.id));bind('cancel-record',cancelCapture);bind('retry',persistPending);bind('rescue',()=>{if(!pending)return;if(pending.blob){const u=makeURL(pending.blob);const a=document.createElement('a');a.href=u;a.download='unsaved-'+attachmentName({id:String(pending.start),mime:pending.blob.type});a.click();}else download(JSON.stringify(pending,null,2),'unsaved-note.json','application/json');});bind('discard',()=>confirmAction('Discard unsaved media?','This cannot be undone.',()=>{pending=null;render();offlineNotice();}));
- for(const [key,camera] of [['photo',true],['files',false]]){const el=document.getElementById(key);if(el)el.onclick=()=>pickFiles(c.id,camera);}bind('note',()=>noteDialog(c.id));bind('pause',()=>activeFor(c)?.type==='paused'?resume(c):pauseDialog(c));bind('all',()=>{if(state.mode==='service'){show('Activity timeline','<div>'+timeline(c)+'</div>');}else{view='timeline';render();}});bind('complete',()=>confirmAction('Complete '+c.title+'?','This closes its active timer and opens a draft export. Completed records cannot be edited in this prototype.',async()=>{await commit(d=>transition(d,c.id,'complete'));view='reports';render();}));
+ for(const [key,camera] of [['photo',true],['files',false]]){const el=document.getElementById(key);if(el)el.onclick=()=>pickFiles(c.id,camera);}bind('note',()=>noteDialog(c.id));bind('pause',()=>activeFor(c)?.type==='paused'?resume(c):pauseDialog(c));bind('all',()=>{if(state.mode==='service'){show('Activity timeline','<div>'+timeline(c)+'</div>');}else{view='timeline';render();}});bind('complete',()=>confirmAction((c.mode==='service'?'Complete ':'End ')+c.title+'?','This stops the timer. You can’t add to it afterwards.',()=>commit(d=>transition(d,c.id,'complete'))));
+ bind('export',()=>{view='reports';render();scrollTo(0,0);});
  for(const fmt of ['md','json','csv'])bind(fmt,()=>{const r=snapshot(state,c.id),data=fmt==='md'?markdown(r):fmt==='json'?JSON.stringify(r,null,2):csv(r);download(data,c.title.replace(/[^\w-]+/g,'-')+'.'+fmt,fmt==='json'?'application/json':'text/plain');});
  bind('pdf',()=>window.print());updateClocks();
 }
 function updateClocks(){if(!state)return;const c=context(state);if(c){const t=totals(state,c.id);document.querySelectorAll('[data-metric]').forEach(el=>el.textContent=clock(el.dataset.metric==='travel'?t.outbound+t.return:t[el.dataset.metric]));}if(capture?.phase==='recording'&&$('#record-time'))$('#record-time').textContent=clock(Date.now()-capture.start);}
 function show(title,html){content.innerHTML='<div class="section-head"><h2 id="dialog-title">'+esc(title)+'</h2>'+btn('close-dialog','Close','quiet')+'</div>'+html;dialog.showModal();bind('close-dialog',()=>dialog.close());}
 function confirmAction(title,message,action){show(title,'<p class="muted">'+esc(message)+'</p>'+btn('confirm','Confirm','primary wide'));bind('confirm',async()=>{dialog.close();await action();});}
-function askAtShop(id){show('Back at the shop','<p class="muted">Your arrival is logged. Keep timing while you wrap up?</p><div class="stack">'+btn('keep-timing','Keep timing','primary')+btn('stop-timer','Stop timer')+'</div>');
- bind('keep-timing',()=>dialog.close());bind('stop-timer',async()=>{dialog.close();await commit(d=>transition(d,id,'end'));});}
 function mode(target){if(state.mode===target)return;const action=()=>commit(d=>switchContext(d,target));if(state.active)confirmAction('Switch work mode?','The current timed session will end. Its records are preserved.',action);else return action();}
 function selectJob(id){const action=async()=>{await commit(d=>switchContext(d,'service',id));view='home';render();};if(state.active&&state.active.contextId!==id)confirmAction('Switch service call?','The previous timed session will end.',action);else return action();}
 function chooseSC(){show('New service call','<form id="sc-form"><label class="field">SC number<input id="sc-input" placeholder="SC 1748" autocomplete="off" required></label><button class="primary">Open service call</button></form>');
